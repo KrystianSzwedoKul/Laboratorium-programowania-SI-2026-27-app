@@ -17,10 +17,12 @@ public class GeminiService {
 
     private final String API_KEY;
     private final GeminiParser parser;
+    private final HttpClient client;
 
-    public GeminiService(@Value("${api.key}")String apiKey, GeminiParser parser) {
+    public GeminiService(@Value("${api.key}")String apiKey, GeminiParser parser, HttpClient client) {
         API_KEY = apiKey;
         this.parser = parser;
+        this.client = client;
     }
 
     public String readImage(String path) {
@@ -54,23 +56,9 @@ public class GeminiService {
                       }  
                         """.formatted(base64Image);
 
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+API_KEY))
-                .header("Content-Type","application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(jsonPayLoad))
-                .build();
-
-        HttpClient client = HttpClient.newHttpClient();
-
+        HttpRequest request = createHttpRequest(jsonPayLoad);
         try {
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            int count = 0;
-            while (response.statusCode()!=200){
-                System.out.println(count++);
-                response = client.send(request, HttpResponse.BodyHandlers.ofString());
-                Thread.sleep(5000);
-            }
-            return parser.parse(response.body());
+            return sendRequest(request);
         } catch (Exception e) {
             return e.getMessage();
         }
@@ -93,25 +81,31 @@ public class GeminiService {
                       }  
                         """.formatted(words);
 
-        HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key="+API_KEY))
-                .header("Content-Type","application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(jsonPayLoad))
-                .build();
-
-        HttpClient client = HttpClient.newHttpClient();
-
+        HttpRequest request = createHttpRequest(jsonPayLoad);
         try {
-            HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-            int count = 0;
-            while (response.statusCode()!=200){
-                System.out.println(count++);
-                response = client.send(request, HttpResponse.BodyHandlers.ofString());
-                Thread.sleep(5000);
-            }
-            return parser.parse(response.body());
+            return sendRequest(request);
         } catch (Exception e) {
             return e.getMessage();
         }
+    }
+
+    private String sendRequest(HttpRequest request) throws IOException, InterruptedException {
+        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        int count = 0;
+        while (response.statusCode()!=200){
+            System.out.println(count++);
+            response = client.send(request, HttpResponse.BodyHandlers.ofString());
+            Thread.sleep(5000);
+        }
+        return parser.parse(response.body());
+    }
+
+    private HttpRequest createHttpRequest(String jsonPayLoad) {
+
+        return HttpRequest.newBuilder()
+                .uri(URI.create("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + API_KEY))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(jsonPayLoad))
+                .build();
     }
 }

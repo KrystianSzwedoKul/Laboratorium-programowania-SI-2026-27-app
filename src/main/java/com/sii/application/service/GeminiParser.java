@@ -7,9 +7,14 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class GeminiParser {
 
+    private final ObjectMapper mapper;
+
+    public GeminiParser(ObjectMapper mapper) {
+        this.mapper = mapper;
+    }
+
     public String parse(String json) {
 
-        ObjectMapper mapper = new ObjectMapper();
         JsonNode root = mapper.readTree(json);
         String result = root.path("candidates")
                 .get(0)
