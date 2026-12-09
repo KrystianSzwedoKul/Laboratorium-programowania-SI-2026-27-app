@@ -22,4 +22,8 @@ public class ApplicationService {
     public String translate(String message) {
         return geminiService.translate(message);
     }
+
+    public String readImage(String filename){
+        return geminiService.readImage(filename + ".jpeg");
+    }
 }

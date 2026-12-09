@@ -17,17 +17,22 @@ public class ApplicationController {
     }
 
     @GetMapping("/")
-    String getMessage(){
+    String getMessage() {
         return service.getMessage();
     }
 
     @GetMapping("/{message}")
-    String getMessage(@PathVariable("message") String message){
+    String getMessage(@PathVariable("message") String message) {
         return service.getMessage(message);
     }
 
     @GetMapping("/translate/{word}")
-    String translate(@PathVariable("word") String word){
+    String translate(@PathVariable("word") String word) {
         return service.translate(word);
+    }
+
+    @GetMapping("/read/{filename}")
+    String read(@PathVariable("filename") String filename) {
+        return service.readImage(filename);
     }
 }
