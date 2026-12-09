@@ -1,6 +1,8 @@
 package com.sii.application.controller;
 
 import com.sii.application.service.ApplicationService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,12 +29,16 @@ public class ApplicationController {
     }
 
     @GetMapping("/translate/{word}")
-    String translate(@PathVariable("word") String word) {
-        return service.translate(word);
+    ResponseEntity<String> translate(@PathVariable("word") String word) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(service.translate(word));
     }
 
     @GetMapping("/read/{filename}")
-    String read(@PathVariable("filename") String filename) {
-        return service.readImage(filename);
+    ResponseEntity<String> read(@PathVariable("filename") String filename) {
+        return ResponseEntity
+                .status(HttpStatus.OK)
+                .body(service.readImage(filename));
     }
 }
